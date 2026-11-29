@@ -8,6 +8,8 @@ import AppLayout from '@/layouts/AppLayout'
 // Lazy loaded feature pages
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const DashboardPage = lazy(() => import('@/features/reports/pages/DashboardPage'))
+const LeadsListPage = lazy(() => import('@/features/leads/pages/LeadsListPage'))
+const LeadDetailPage = lazy(() => import('@/features/leads/pages/LeadDetailPage'))
 
 function PageFallback() {
   return (
@@ -37,15 +39,8 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
-            <Route
-              path="leads/*"
-              element={
-                <PlaceholderPage
-                  title="Leads Module"
-                  description="Scheduled for Phase 2: CRUD, search, filters, saved views, and CSV bulk import."
-                />
-              }
-            />
+            <Route path="leads" element={<LeadsListPage />} />
+            <Route path="leads/:id" element={<LeadDetailPage />} />
             <Route
               path="pipeline"
               element={

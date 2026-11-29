@@ -13,11 +13,13 @@ import {
   Moon,
   Menu,
   X,
+  Search,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { CommandMenu } from '@/components/CommandMenu'
 import { cn } from '@/lib/utils'
 
 export default function AppLayout() {
@@ -25,6 +27,7 @@ export default function AppLayout() {
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
 
   const handleLogout = async () => {
     await logout()
@@ -196,24 +199,65 @@ export default function AppLayout() {
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Mobile Header Bar */}
         <header className="flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 md:hidden dark:border-zinc-800 dark:bg-zinc-900">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <span className="font-semibold text-sm">NeoDove CRM</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCommandOpen(true)}
+              className="h-8 px-2 text-xs"
+              aria-label="Search"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </Button>
+            <Badge variant={roleVariant} className="text-[10px]">
+              {userRole}
+            </Badge>
+          </div>
+        </header>
+
+        {/* Desktop Top Header Bar */}
+        <header className="hidden md:flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 dark:border-zinc-800 dark:bg-zinc-900">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 px-3 py-1.5 text-xs text-zinc-500 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors w-72 justify-between cursor-pointer"
           >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <span className="font-semibold text-sm">NeoDove CRM</span>
-          <Badge variant={roleVariant} className="text-[10px]">
-            {userRole}
-          </Badge>
+            <span className="flex items-center gap-2">
+              <Search className="h-3.5 w-3.5 text-zinc-400" />
+              <span>Search CRM or jump to...</span>
+            </span>
+            <kbd className="pointer-events-none rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-[10px] font-mono text-zinc-500">
+              ⌘K
+            </kbd>
+          </button>
+
+          <div className="flex items-center gap-3 text-xs text-zinc-500">
+            <span>Signed in as <strong className="text-zinc-900 dark:text-zinc-100">{user?.name}</strong></span>
+            <Badge variant={roleVariant} className="text-[10px]">
+              {userRole}
+            </Badge>
+          </div>
         </header>
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <Outlet />
         </main>
+
+        {/* Global Command Palette */}
+        <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
       </div>
     </div>
   )

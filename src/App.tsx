@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@/hooks/ThemeProvider'
 import { AuthProvider } from '@/features/auth/AuthContext'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
+import { Toaster } from '@/components/ui/sonner'
 import AppRoutes from '@/routes/AppRoutes'
 
 const queryClient = new QueryClient({
@@ -23,6 +24,7 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <AppRoutes />
+              <Toaster />
             </BrowserRouter>
           </AuthProvider>
         </ThemeProvider>
