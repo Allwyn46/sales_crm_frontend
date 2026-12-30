@@ -10,20 +10,17 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const DashboardPage = lazy(() => import('@/features/reports/pages/DashboardPage'))
 const LeadsListPage = lazy(() => import('@/features/leads/pages/LeadsListPage'))
 const LeadDetailPage = lazy(() => import('@/features/leads/pages/LeadDetailPage'))
+const PipelinePage = lazy(() => import('@/features/leads/pages/PipelinePage'))
+const FollowupsPage = lazy(() => import('@/features/leads/pages/FollowupsPage'))
+const TeamPage = lazy(() => import('@/features/team/pages/TeamPage'))
+const SettingsPage = lazy(() => import('@/features/settings/pages/SettingsPage'))
+const DocumentDetailPage = lazy(() => import('@/features/documents/pages/DocumentDetailPage'))
+const DocumentPrintPage = lazy(() => import('@/features/documents/pages/DocumentPrintPage'))
 
 function PageFallback() {
   return (
     <div className="flex h-64 items-center justify-center">
       <Spinner size="lg" label="Loading view..." />
-    </div>
-  )
-}
-
-function PlaceholderPage({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 p-8 text-center">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="mt-2 text-sm text-zinc-500 max-w-sm">{description}</p>
     </div>
   )
 }
@@ -37,62 +34,24 @@ export default function AppRoutes() {
 
         {/* Protected App Routes */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/documents/:docId/print" element={<DocumentPrintPage />} />
+
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="leads" element={<LeadsListPage />} />
             <Route path="leads/:id" element={<LeadDetailPage />} />
-            <Route
-              path="pipeline"
-              element={
-                <PlaceholderPage
-                  title="Pipeline & Kanban"
-                  description="Scheduled for Phase 3: Dynamic lead stages with drag-and-drop kanban board."
-                />
-              }
-            />
-            <Route
-              path="followups"
-              element={
-                <PlaceholderPage
-                  title="Follow-ups & Reminders"
-                  description="Scheduled for Phase 3: Date-partitioned queues (Today, Overdue, Upcoming)."
-                />
-              }
-            />
-            <Route
-              path="calls"
-              element={
-                <PlaceholderPage
-                  title="Call Logging & History"
-                  description="Scheduled for Phase 4: Click-to-call dialer, call outcomes, and lead call histories."
-                />
-              }
-            />
+            <Route path="documents/:docId" element={<DocumentDetailPage />} />
+            <Route path="pipeline" element={<PipelinePage />} />
+            <Route path="followups" element={<FollowupsPage />} />
 
             {/* Manager and Admin Only Routes */}
             <Route element={<RoleRoute allowedRoles={['Admin', 'Manager']} />}>
-              <Route
-                path="team"
-                element={
-                  <PlaceholderPage
-                    title="Team & User Management"
-                    description="User management, role assignment, and agent lead distribution."
-                  />
-                }
-              />
+              <Route path="team" element={<TeamPage />} />
             </Route>
 
             {/* Admin Only Routes */}
             <Route element={<RoleRoute allowedRoles={['Admin']} />}>
-              <Route
-                path="settings"
-                element={
-                  <PlaceholderPage
-                    title="Administrative Settings"
-                    description="Customizable pipeline stages, lead sources, and tag management."
-                  />
-                }
-              />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>
         </Route>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { cn } from '@/lib/utils'
+import { cx } from '@/utils/cx'
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>
 
@@ -8,8 +8,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <input
         type={type}
-        className={cn(
-          'flex h-9 w-full rounded-md border border-zinc-300 bg-white px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500',
+        className={cx(
+          'flex h-9 w-full rounded-2lg border border-border-button-default bg-background-tertiary-default px-3 py-1.5 text-body-regular text-text-primary shadow-2xs transition-[background-color,box-shadow,border-color] duration-150 file:border-0 file:bg-transparent file:text-body-medium placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:border-transparent disabled:cursor-not-allowed disabled:bg-input-disabled-background disabled:text-input-disabled-text',
           className,
         )}
         ref={ref}

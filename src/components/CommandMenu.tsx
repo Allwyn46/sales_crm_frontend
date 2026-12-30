@@ -1,11 +1,9 @@
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
   Kanban,
   Clock,
-  PhoneCall,
   UserCog,
   Settings,
   Sun,
@@ -14,14 +12,10 @@ import {
   Copy,
 } from 'lucide-react'
 import {
-  CommandDialog,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandSeparator,
-} from '@/components/ui/command'
+  CommandPalette,
+  CommandPaletteSection,
+  CommandPaletteItem,
+} from '@/components/base/command-palette/command-palette'
 import { useAuth } from '@/features/auth/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 
@@ -35,91 +29,53 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
   const { isAdmin, isManager } = useAuth()
   const { theme, toggleTheme } = useTheme()
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        onOpenChange(!open)
-      }
-    }
-
-    document.addEventListener('keydown', down)
-    return () => document.removeEventListener('keydown', down)
-  }, [open, onOpenChange])
-
-  const runCommand = (command: () => void) => {
-    onOpenChange(false)
-    command()
-  }
-
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="Type a command or search..." />
-      <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
+    <CommandPalette isOpen={open} onOpenChange={onOpenChange} placeholder="Type a command or search...">
+      <CommandPaletteSection title="Navigation">
+        <CommandPaletteItem id="dashboard" icon={LayoutDashboard} onAction={() => navigate('/')}>
+          Dashboard
+        </CommandPaletteItem>
+        <CommandPaletteItem id="leads" icon={Users} onAction={() => navigate('/leads')}>
+          All Leads
+        </CommandPaletteItem>
+        <CommandPaletteItem id="my-leads" icon={Users} onAction={() => navigate('/leads?view=my_leads')}>
+          My Leads
+        </CommandPaletteItem>
+        <CommandPaletteItem id="duplicates" icon={Copy} onAction={() => navigate('/leads?view=duplicates')}>
+          Duplicate Leads
+        </CommandPaletteItem>
+        <CommandPaletteItem id="pipeline" icon={Kanban} onAction={() => navigate('/pipeline')}>
+          Pipeline Board
+        </CommandPaletteItem>
+        <CommandPaletteItem id="followups" icon={Clock} onAction={() => navigate('/followups')}>
+          Follow-up Reminders
+        </CommandPaletteItem>
 
-        <CommandGroup heading="Navigation">
-          <CommandItem onSelect={() => runCommand(() => navigate('/'))}>
-            <LayoutDashboard className="mr-2 h-4 w-4" />
-            <span>Dashboard</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/leads'))}>
-            <Users className="mr-2 h-4 w-4" />
-            <span>All Leads</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/leads?view=my_leads'))}>
-            <Users className="mr-2 h-4 w-4" />
-            <span>My Leads</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/leads?view=duplicates'))}>
-            <Copy className="mr-2 h-4 w-4" />
-            <span>Duplicate Leads</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/pipeline'))}>
-            <Kanban className="mr-2 h-4 w-4" />
-            <span>Pipeline Board</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/followups'))}>
-            <Clock className="mr-2 h-4 w-4" />
-            <span>Follow-up Reminders</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate('/calls'))}>
-            <PhoneCall className="mr-2 h-4 w-4" />
-            <span>Call Logging</span>
-          </CommandItem>
+        {(isAdmin || isManager) && (
+          <CommandPaletteItem id="team" icon={UserCog} onAction={() => navigate('/team')}>
+            Team Management
+          </CommandPaletteItem>
+        )}
 
-          {(isAdmin || isManager) && (
-            <CommandItem onSelect={() => runCommand(() => navigate('/team'))}>
-              <UserCog className="mr-2 h-4 w-4" />
-              <span>Team Management</span>
-            </CommandItem>
-          )}
+        {isAdmin && (
+          <CommandPaletteItem id="settings" icon={Settings} onAction={() => navigate('/settings')}>
+            Settings
+          </CommandPaletteItem>
+        )}
+      </CommandPaletteSection>
 
-          {isAdmin && (
-            <CommandItem onSelect={() => runCommand(() => navigate('/settings'))}>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-            </CommandItem>
-          )}
-        </CommandGroup>
-
-        <CommandSeparator />
-
-        <CommandGroup heading="Actions">
-          <CommandItem onSelect={() => runCommand(() => navigate('/leads'))}>
-            <Plus className="mr-2 h-4 w-4" />
-            <span>Add New Lead</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runCommand(toggleTheme)}>
-            {theme === 'dark' ? (
-              <Sun className="mr-2 h-4 w-4" />
-            ) : (
-              <Moon className="mr-2 h-4 w-4" />
-            )}
-            <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </CommandDialog>
+      <CommandPaletteSection title="Actions">
+        <CommandPaletteItem id="new-lead" icon={Plus} onAction={() => navigate('/leads?action=new')}>
+          Add New Lead
+        </CommandPaletteItem>
+        <CommandPaletteItem
+          id="toggle-theme"
+          icon={theme === 'dark' ? Sun : Moon}
+          onAction={toggleTheme}
+        >
+          Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode
+        </CommandPaletteItem>
+      </CommandPaletteSection>
+    </CommandPalette>
   )
 }

@@ -1,54 +1,135 @@
-@import "tailwindcss";
+@import "./styles/globals.css";
+
+@theme {
+  --color-brand: #E84606;
+  --color-brand-hover: #D03B00;
+  --color-brand-subtle: #FFF5F0;
+  --color-brand-border: #FDD5C5;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #2563eb;
-  --radius: 0.5rem;
+  --font-inter: 'Inter';
+  --font-mono-source: 'Geist', 'JetBrains Mono';
+
+  /* Re-tint BoardUI accent ramp to AcroCRM Brand Orange */
+  --color-accent-50: #FFF5F0;
+  --color-accent-100: #FFEAE0;
+  --color-accent-200: #FDD5C5;
+  --color-accent-300: #FCA786;
+  --color-accent-400: #FF784E;
+  --color-accent-500: #E84606;
+  --color-accent-600: #D03B00;
+  --color-accent-700: #AE3100;
+  --color-accent-800: #8B2700;
+  --color-accent-900: #5E1B05;
+  --color-accent-950: #2A0B02;
+
+  /* Light ground & surface alignment */
+  --color-background-full: #F8F9FA;
+  --color-background-primary-default: #FFFFFF;
+  --color-background-secondary-default: #F3F4F6;
+  --color-separator-border: #E5E7EB;
+  --color-border-table: #E5E7EB;
+  --color-border-button-default: #E5E7EB;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #09090b;
-  --card-foreground: #fafafa;
-  --popover: #09090b;
-  --popover-foreground: #fafafa;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fafafa;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #3b82f6;
+  /* Pitch-black Night AMOLED BoardUI overrides */
+  --color-accent-400: #FF8259;
+  --color-accent-500: #FF6838;
+  --color-accent-600: #E84606;
+  --color-accent-900: #38160B;
+  --color-accent-950: #1C0B05;
+
+  --color-background-full: #000000;
+  --color-background-primary-default: #000000;
+  --color-background-primary-hover: #121316;
+  --color-background-primary-active: #16171C;
+  --color-background-secondary-default: #0D0E11;
+  --color-background-secondary-hover: #121316;
+  --color-background-tertiary-default: #101114;
+  --color-background-tertiary-hover: #18191E;
+  --color-separator-border: #1A1A1F;
+  --color-border-table: #1A1A1F;
+  --color-border-button-default: #1A1A1F;
+  --color-border-button-hover: #2E2F38;
+  --color-border-button-active: #3F404C;
+  --color-dropdown-item-hover-background: #121316;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   margin: 0;
   min-height: 100vh;
+}
+
+/* Tabular & numerical fonts */
+.font-mono,
+.font-geist,
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+/* Client Documents A4 Swiss-grid & @media print isolation */
+.doc-geist-sheet {
+  font-family: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background-color: #ffffff;
+  color: #09090b;
+}
+
+.doc-geist-mono {
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #09090b !important;
+    color-scheme: light !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .a4-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .a4-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

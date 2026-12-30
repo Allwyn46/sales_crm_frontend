@@ -142,9 +142,9 @@ export function CsvImportModal({
         {!importResult ? (
           <div className="space-y-5">
             {/* Download template helper */}
-            <div className="flex items-center justify-between rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 p-3 text-xs">
+            <div className="flex items-center justify-between rounded-lg border border-[#E5E7EB] dark:border-[#1A1A1F] bg-zinc-50 dark:bg-[#101114] p-3 text-xs">
               <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
-                <FileText className="h-4 w-4 text-blue-600" />
+                <FileText className="h-4 w-4 text-[#E84606] dark:text-[#FF6838]" />
                 <span>Columns: name, phone, email, company, status, source, value, notes</span>
               </div>
               <Button
@@ -162,7 +162,7 @@ export function CsvImportModal({
             {/* File Dropzone */}
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="cursor-pointer rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-blue-500 dark:hover:border-blue-400 p-8 text-center transition-colors bg-white dark:bg-zinc-900"
+              className="cursor-pointer rounded-xl border-2 border-dashed border-zinc-300 dark:border-[#1A1A1F] hover:border-[#E84606] dark:hover:border-[#FF6838] p-8 text-center transition-colors bg-white dark:bg-[#000000]"
             >
               <input
                 ref={fileInputRef}
@@ -273,7 +273,7 @@ export function CsvImportModal({
           /* Ingestion Report Screen */
           <div className="space-y-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50 dark:bg-zinc-800/40">
+              <div className="rounded-lg border border-[#E5E7EB] dark:border-[#1A1A1F] p-3 bg-zinc-50 dark:bg-[#101114]">
                 <p className="text-xs text-zinc-500">Total Rows</p>
                 <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
                   {importResult.total_rows}
@@ -311,7 +311,7 @@ export function CsvImportModal({
                 <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                   Ingestion Issues ({importResult.errors.length})
                 </h4>
-                <div className="max-h-52 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <div className="max-h-52 overflow-y-auto rounded-lg border border-[#E5E7EB] dark:border-[#1A1A1F]">
                   <Table>
                     <TableHeader>
                       <TableRow>

@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
   Kanban,
   Clock,
-  PhoneCall,
   UserCog,
   Settings,
   LogOut,
@@ -14,11 +13,12 @@ import {
   Menu,
   X,
   Search,
+  Bell,
+  Plus,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { CommandMenu } from '@/components/CommandMenu'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +26,7 @@ export default function AppLayout() {
   const { user, logout, isAdmin, isManager } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
 
@@ -39,73 +40,96 @@ export default function AppLayout() {
     { name: 'Leads', to: '/leads', icon: Users },
     { name: 'Pipeline', to: '/pipeline', icon: Kanban },
     { name: 'Follow-ups', to: '/followups', icon: Clock },
-    { name: 'Calls', to: '/calls', icon: PhoneCall },
     ...(isAdmin || isManager ? [{ name: 'Team', to: '/team', icon: UserCog }] : []),
     ...(isAdmin ? [{ name: 'Settings', to: '/settings', icon: Settings }] : []),
   ]
 
   const userRole = user?.roles?.[0] || 'Agent'
-  const roleVariant =
-    userRole === 'Admin' ? 'default' : userRole === 'Manager' ? 'secondary' : 'success'
+  const userInitials = user?.name
+    ? user.name
+        .split(' ')
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+    : 'AU'
+
+  const handleNewLeadClick = () => {
+    if (location.pathname === '/leads') {
+      window.dispatchEvent(new CustomEvent('open-new-lead-dialog'))
+    } else {
+      navigate('/leads?action=new')
+    }
+  }
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        {/* Brand */}
-        <div className="flex h-16 items-center gap-3 px-6 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-500/30">
-            <PhoneCall className="h-5 w-5" />
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-black text-[#111827] dark:text-[#F9FAFB] flex">
+      {/* Desktop Persistent Sidebar (220px fixed) */}
+      <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[220px] flex-col justify-between border-r border-[#E5E7EB] dark:border-[#1A1A1F] bg-white dark:bg-black z-50 select-none">
+        <div className="flex flex-col">
+          {/* Logo Branding */}
+          <div className="h-[56px] px-4 border-b border-[#E5E7EB] dark:border-[#1A1A1F] flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-6 h-6 rounded-md bg-[#E84606] dark:bg-[#FF6838] flex items-center justify-center text-white shadow-xs shadow-[#E84606]/20">
+                <span className="material-symbols-outlined text-[16px]">all_inclusive</span>
+              </div>
+              <span className="font-semibold text-[15px] tracking-tight text-gray-900 dark:text-white">
+                AcroCRM
+              </span>
+            </div>
+            <span className="font-mono text-[11px] font-medium text-gray-400 dark:text-zinc-500 px-1.5 py-0.5 rounded border border-gray-100 dark:border-[#1A1A1F] bg-gray-50 dark:bg-[#101114]">
+              v2.4
+            </span>
           </div>
-          <div>
-            <h1 className="font-bold text-base leading-tight tracking-tight">NeoDove CRM</h1>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Sales & Tele-calling</p>
-          </div>
+
+          {/* Navigation Links */}
+          <nav className="flex flex-col px-2.5 py-3 gap-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2.5 px-3 h-9 rounded-lg text-[13px] font-medium transition-colors',
+                    isActive
+                      ? 'text-[#E84606] dark:text-[#FF6838] bg-[#E84606]/[0.08] dark:bg-[#FF6838]/15 border-l-[3px] border-[#E84606] dark:border-[#FF6838] pl-[9px] font-semibold'
+                      : 'text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-zinc-100 hover:bg-gray-50 dark:hover:bg-[#121316]',
+                  )
+                }
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span>{item.name}</span>
+              </NavLink>
+            ))}
+          </nav>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100',
-                )
-              }
-            >
-              <item.icon className="h-4 w-4 shrink-0" />
-              <span>{item.name}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        {/* User Card & Logout */}
-        <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
-          <div className="flex items-center justify-between mb-3">
-            <div className="overflow-hidden">
-              <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                {user?.name}
-              </p>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{user?.email}</p>
+        {/* User Profile Footer */}
+        <div className="p-3 border-t border-[#E5E7EB] dark:border-[#1A1A1F]">
+          <div className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#101114] transition-colors">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-[#E84606]/10 border border-[#E84606]/20 dark:bg-[#FF6838]/20 dark:border-[#FF6838]/30 flex items-center justify-center font-mono text-[12px] font-semibold text-[#E84606] dark:text-[#FF6838] shrink-0">
+                {userInitials}
+              </div>
+              <div className="flex flex-col leading-tight min-w-0">
+                <span className="text-[13px] font-medium text-gray-900 dark:text-zinc-100 truncate">
+                  {user?.name}
+                </span>
+                <span className="text-[11px] text-gray-400 dark:text-zinc-500 truncate">
+                  {userRole} • salescrm.local
+                </span>
+              </div>
             </div>
-            <Badge variant={roleVariant} className="shrink-0 text-[10px] px-2">
-              {userRole}
-            </Badge>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-gray-100 dark:border-[#1A1A1F]">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={toggleTheme}
-              className="flex-1 justify-center text-xs"
-              aria-label="Toggle theme"
+              className="flex-1 justify-center text-xs h-7 px-2"
+              title="Toggle theme"
             >
               {theme === 'dark' ? (
                 <>
@@ -121,10 +145,10 @@ export default function AppLayout() {
               variant="ghost"
               size="sm"
               onClick={handleLogout}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs px-2.5"
-              aria-label="Log out"
+              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs h-7 px-2"
+              title="Log Out"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
@@ -137,56 +161,65 @@ export default function AppLayout() {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="fixed inset-y-0 left-0 w-64 bg-white p-4 dark:bg-zinc-900 shadow-xl"
+            className="fixed inset-y-0 left-0 w-64 bg-white dark:bg-black p-4 shadow-xl flex flex-col justify-between"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-                  <PhoneCall className="h-4 w-4" />
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#1A1A1F]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-6 h-6 rounded-md bg-[#E84606] flex items-center justify-center text-white">
+                    <span className="material-symbols-outlined text-[16px]">all_inclusive</span>
+                  </div>
+                  <span className="font-semibold text-[15px]">AcroCRM</span>
                 </div>
-                <span className="font-bold">NeoDove CRM</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileMenuOpen(false)}
-                className="h-8 w-8"
-              >
-                <X className="h-4 w-4" />
-              </Button>
+
+              <nav className="mt-4 space-y-1">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                        isActive
+                          ? 'text-[#E84606] bg-[#E84606]/10 border-l-[3px] border-[#E84606] font-semibold'
+                          : 'text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-[#101114]',
+                      )
+                    }
+                  >
+                    <item.icon className="h-4 w-4" />
+                    <span>{item.name}</span>
+                  </NavLink>
+                ))}
+              </nav>
             </div>
 
-            <nav className="mt-4 space-y-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                        : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800',
-                    )
-                  }
-                >
-                  <item.icon className="h-4 w-4" />
-                  <span>{item.name}</span>
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="absolute bottom-4 left-4 right-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-              <p className="text-xs font-semibold">{user?.name}</p>
-              <p className="text-[11px] text-zinc-500 truncate">{user?.email}</p>
+            <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#1A1A1F]">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-full bg-[#E84606]/10 flex items-center justify-center font-mono text-xs font-semibold text-[#E84606]">
+                  {userInitials}
+                </div>
+                <div className="overflow-hidden">
+                  <p className="text-xs font-semibold truncate">{user?.name}</p>
+                  <p className="text-[11px] text-gray-500 truncate">{user?.email}</p>
+                </div>
+              </div>
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={handleLogout}
-                className="w-full mt-3 text-xs"
+                className="w-full text-xs"
               >
                 <LogOut className="h-3.5 w-3.5 mr-1" /> Log Out
               </Button>
@@ -195,68 +228,69 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Mobile Header Bar */}
-        <header className="flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 md:hidden dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
+      {/* Main Content Area Wrapper */}
+      <div className="flex flex-1 flex-col md:pl-[220px] min-w-0">
+        {/* Fixed Desktop / Tablet Top Header Bar */}
+        <header className="fixed top-0 left-0 md:left-[220px] right-0 h-[56px] bg-white/95 dark:bg-black/95 backdrop-blur-xs border-b border-[#E5E7EB] dark:border-[#1A1A1F] z-40 px-4 md:px-8 flex items-center justify-between">
+          {/* Left: Mobile hamburger + Search button */}
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden h-8 w-8"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <span className="font-semibold text-sm">NeoDove CRM</span>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setCommandOpen(true)}
-              className="h-8 px-2 text-xs"
-              aria-label="Search"
+              className="flex items-center justify-between w-64 md:w-80 h-8 px-3 rounded-lg border border-gray-200 dark:border-[#1A1A1F] bg-[#F9FAFB] dark:bg-[#000000] hover:bg-white dark:hover:bg-[#121316] text-[13px] text-gray-400 dark:text-zinc-500 transition-colors cursor-pointer"
             >
-              <Search className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                <span className="truncate">Search leads, phone numbers, deals...</span>
+              </div>
+              <kbd className="font-mono text-[10px] font-medium text-gray-400 border border-gray-200 dark:border-[#1A1A1F] px-1 py-0.2 rounded bg-white dark:bg-[#121316] shrink-0">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
+
+          {/* Right Header Action Items */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              className="w-8 h-8 rounded-lg border border-gray-200 dark:border-[#1A1A1F] flex items-center justify-center text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-zinc-100 hover:bg-gray-50 dark:hover:bg-[#121316] transition-colors relative cursor-pointer"
+              title="Notifications"
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E84606]" />
+            </button>
+
+            <Button
+              size="sm"
+              onClick={handleNewLeadClick}
+              className="h-8 px-3 bg-[#E84606] hover:bg-[#D03B00] text-white text-[13px] font-medium rounded-lg flex items-center gap-1.5 shadow-xs shadow-[#E84606]/20 transition-all cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>New Lead</span>
             </Button>
-            <Badge variant={roleVariant} className="text-[10px]">
-              {userRole}
-            </Badge>
+
+            <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-[#101114] border border-gray-200 dark:border-[#1A1A1F] flex items-center justify-center font-mono text-[11px] font-semibold text-gray-700 dark:text-zinc-300 ml-1">
+              {userInitials}
+            </div>
           </div>
         </header>
 
-        {/* Desktop Top Header Bar */}
-        <header className="hidden md:flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 dark:border-zinc-800 dark:bg-zinc-900">
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 px-3 py-1.5 text-xs text-zinc-500 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors w-72 justify-between cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-zinc-400" />
-              <span>Search CRM or jump to...</span>
-            </span>
-            <kbd className="pointer-events-none rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-[10px] font-mono text-zinc-500">
-              ⌘K
-            </kbd>
-          </button>
-
-          <div className="flex items-center gap-3 text-xs text-zinc-500">
-            <span>Signed in as <strong className="text-zinc-900 dark:text-zinc-100">{user?.name}</strong></span>
-            <Badge variant={roleVariant} className="text-[10px]">
-              {userRole}
-            </Badge>
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+        {/* Page Content Body */}
+        <main className="flex-1 pt-[72px] sm:pt-[76px] md:pt-[80px] pb-8 px-2 sm:px-3 md:px-4 lg:px-5 min-w-0">
           <Outlet />
         </main>
 
-        {/* Global Command Palette */}
+        {/* Global Command Menu */}
         <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
       </div>
     </div>

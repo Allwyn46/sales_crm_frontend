@@ -1,7 +1,11 @@
 import * as React from 'react'
 import type { VariantProps } from 'class-variance-authority'
-import { AlertCircle, CheckCircle2, Info, XCircle } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import {
+  RiCheckboxCircleFill,
+  RiErrorWarningFill,
+  RiInformationFill,
+} from '@remixicon/react'
+import { cx } from '@/utils/cx'
 import { alertVariants } from './alert-variants'
 
 export interface AlertProps
@@ -13,11 +17,11 @@ export interface AlertProps
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   ({ className, variant, icon = true, children, ...props }, ref) => {
     return (
-      <div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props}>
-        {icon && variant === 'destructive' && <XCircle className="h-4 w-4" />}
-        {icon && variant === 'success' && <CheckCircle2 className="h-4 w-4" />}
-        {icon && variant === 'warning' && <AlertCircle className="h-4 w-4" />}
-        {icon && (variant === 'default' || !variant) && <Info className="h-4 w-4" />}
+      <div ref={ref} role="alert" className={cx(alertVariants({ variant }), className)} {...props}>
+        {icon && variant === 'destructive' && <RiErrorWarningFill className="size-4" aria-hidden />}
+        {icon && variant === 'success' && <RiCheckboxCircleFill className="size-4" aria-hidden />}
+        {icon && variant === 'warning' && <RiErrorWarningFill className="size-4" aria-hidden />}
+        {icon && (variant === 'default' || !variant) && <RiInformationFill className="size-4" aria-hidden />}
         {children}
       </div>
     )
@@ -27,14 +31,14 @@ Alert.displayName = 'Alert'
 
 export const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h5 ref={ref} className={cn('mb-1 font-medium leading-none tracking-tight', className)} {...props} />
+    <h5 ref={ref} className={cx('mb-1 text-body-medium leading-none tracking-tight', className)} {...props} />
   ),
 )
 AlertTitle.displayName = 'AlertTitle'
 
 export const AlertDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('text-sm opacity-90 [&_p]:leading-relaxed', className)} {...props} />
+    <div ref={ref} className={cx('text-body-2-regular opacity-90 [&_p]:leading-relaxed', className)} {...props} />
   ),
 )
 AlertDescription.displayName = 'AlertDescription'

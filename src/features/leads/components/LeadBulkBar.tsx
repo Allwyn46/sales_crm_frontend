@@ -44,9 +44,9 @@ export function LeadBulkBar({
   }
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 px-5 py-3 shadow-2xl backdrop-blur-md transition-all animate-in slide-in-from-bottom-5">
-      <div className="flex items-center gap-2 pr-3 border-r border-zinc-200 dark:border-zinc-800 text-sm font-medium">
-        <CheckSquare className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-[#E5E7EB] dark:border-[#1A1A1F] bg-white/95 dark:bg-[#000000]/95 px-5 py-3 shadow-2xl backdrop-blur-md transition-all animate-in slide-in-from-bottom-5">
+      <div className="flex items-center gap-2 pr-3 border-r border-[#E5E7EB] dark:border-[#1A1A1F] text-sm font-medium">
+        <CheckSquare className="h-4 w-4 text-[#E84606] dark:text-[#FF6838]" />
         <span>
           <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{selectedCount}</strong>{' '}
           selected
@@ -83,7 +83,7 @@ export function LeadBulkBar({
 
       {/* Agent assignment (Managers & Admins only) */}
       {canAssign && (
-        <div className="flex items-center gap-2 pl-3 border-l border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center gap-2 pl-3 border-l border-[#E5E7EB] dark:border-[#1A1A1F]">
           <Select
             containerClassName="w-36"
             className="h-8 text-xs"

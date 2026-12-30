@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { cn } from '@/lib/utils'
+import { cx } from '@/utils/cx'
 
 export const TableWrapper = React.forwardRef<
   HTMLDivElement,
@@ -10,8 +10,8 @@ export const TableWrapper = React.forwardRef<
     tabIndex={0}
     role="region"
     aria-label={label}
-    className={cn(
-      'relative w-full overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500',
+    className={cx(
+      'relative w-full overflow-auto rounded-2xl border border-border-table bg-background-primary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
       className,
     )}
     {...props}
@@ -27,7 +27,7 @@ export const Table = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <table
     ref={ref}
-    className={cn('w-full caption-bottom text-sm border-collapse border-spacing-0', className)}
+    className={cx('bui-table bui-table-sm w-full caption-bottom', className)}
     {...props}
   />
 ))
@@ -39,10 +39,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn(
-      'sticky top-0 z-10 bg-zinc-50/95 dark:bg-zinc-900/95 backdrop-blur-xs [&_tr]:border-b [&_tr]:border-zinc-200 dark:[&_tr]:border-zinc-800',
-      className,
-    )}
+    className={cx('sticky top-0 z-10', className)}
     {...props}
   />
 ))
@@ -54,7 +51,7 @@ export const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn('[&_tr:last-child]:border-0 divide-y divide-zinc-200 dark:divide-zinc-800', className)}
+    className={cx('divide-y divide-separator-border', className)}
     {...props}
   />
 ))
@@ -66,8 +63,8 @@ export const TableFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn(
-      'border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 font-medium [&>tr]:last:border-b-0',
+    className={cx(
+      'border-t border-separator-border bg-background-secondary-default font-medium [&>tr]:last:border-b-0',
       className,
     )}
     {...props}
@@ -81,8 +78,8 @@ export const TableRow = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tr
     ref={ref}
-    className={cn(
-      'transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50 data-[state=selected]:bg-blue-50/60 dark:data-[state=selected]:bg-blue-950/30',
+    className={cx(
+      'transition-colors hover:bg-background-secondary-hover data-[state=selected]:bg-accent-950/15 dark:data-[state=selected]:bg-accent-950/60',
       className,
     )}
     {...props}
@@ -96,8 +93,8 @@ export const TableHead = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <th
     ref={ref}
-    className={cn(
-      'h-10 px-4 text-left align-middle font-semibold text-zinc-600 dark:text-zinc-400 [&:has([role=checkbox])]:pr-0',
+    className={cx(
+      'h-10 px-4 text-start align-middle text-caption-1-semibold text-text-tertiary [&:has([role=checkbox])]:pe-0',
       className,
     )}
     {...props}
@@ -111,7 +108,7 @@ export const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn('p-4 align-middle [&:has([role=checkbox])]:pr-0', className)}
+    className={cx('p-4 align-middle text-body-2-regular text-text-primary [&:has([role=checkbox])]:pe-0', className)}
     {...props}
   />
 ))
@@ -123,7 +120,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn('mt-4 text-sm text-zinc-500 dark:text-zinc-400', className)}
+    className={cx('mt-4 text-body-2-regular text-text-tertiary', className)}
     {...props}
   />
 ))

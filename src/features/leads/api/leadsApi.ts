@@ -71,7 +71,10 @@ export const leadsApi = {
   /**
    * Update an existing lead
    */
-  async updateLead(id: number, data: Partial<LeadFormData>): Promise<{ data: Lead }> {
+  async updateLead(
+    id: number,
+    data: Partial<LeadFormData> & { lost_reason?: string | null },
+  ): Promise<{ data: Lead }> {
     const response = await api.put<{ data: Lead }>(`/leads/${id}`, data)
     return response.data
   },

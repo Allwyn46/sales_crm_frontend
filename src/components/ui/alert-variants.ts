@@ -1,17 +1,18 @@
 import { cva } from 'class-variance-authority'
 
 export const alertVariants = cva(
-  'relative w-full rounded-lg border p-4 text-sm [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground',
+  'relative w-full rounded-2xl border p-4 text-body-regular [&>svg~*]:ps-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:start-4 [&>svg]:top-4',
   {
     variants: {
       variant: {
-        default: 'bg-white text-zinc-900 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100',
+        default:
+          'border-border-button-default bg-background-primary-default text-text-primary [&>svg]:text-foreground-icon-secondary',
         destructive:
-          'border-red-200 text-red-900 bg-red-50 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200 [&>svg]:text-red-600',
+          'border-border-error-default/40 bg-notification-error-background text-notification-error-foreground [&>svg]:text-notification-error-foreground',
         success:
-          'border-emerald-200 text-emerald-900 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200 [&>svg]:text-emerald-600',
+          'border-border-button-default bg-notification-success-background text-notification-success-foreground [&>svg]:text-notification-success-foreground',
         warning:
-          'border-amber-200 text-amber-900 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200 [&>svg]:text-amber-600',
+          'border-border-button-default bg-status-yellow-background text-status-yellow-text [&>svg]:text-status-yellow-text',
       },
     },
     defaultVariants: {

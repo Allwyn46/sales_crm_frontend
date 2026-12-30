@@ -1,7 +1,15 @@
+export interface UserTeam {
+  id: number
+  name: string
+}
+
 export interface User {
   id: number
   name: string
   email: string
+  team_id: number | null
+  team: UserTeam | null
+  is_active: boolean
   roles: string[]
   permissions: string[]
 }

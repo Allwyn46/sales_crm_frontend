@@ -66,9 +66,9 @@ export function LeadNotesTimeline({
   return (
     <div className="space-y-6">
       {/* Note Composer */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-xs">
+      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1A1A1F] bg-white dark:bg-[#000000] p-4 shadow-xs">
         <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <MessageSquare className="h-4 w-4 text-[#E84606] dark:text-[#FF6838]" />
           Add Activity Note
         </h3>
 
@@ -114,19 +114,19 @@ export function LeadNotesTimeline({
             <Spinner size="md" label="Loading notes..." />
           </div>
         ) : notes.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 p-8 text-center text-sm text-zinc-500">
+          <div className="rounded-xl border border-dashed border-zinc-300 dark:border-[#1A1A1F] p-8 text-center text-sm text-zinc-500">
             No notes logged for this lead yet. Use the composer above to log the first conversation note.
           </div>
         ) : (
-          <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-200 dark:before:bg-zinc-800">
+          <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-200 dark:before:bg-[#1A1A1F]">
             {notes.map((note) => (
               <div key={note.id} className="relative group">
                 {/* Timeline node */}
-                <div className="absolute -left-6 top-1 h-5 w-5 rounded-full border-2 border-white dark:border-zinc-900 bg-blue-600 flex items-center justify-center shadow-xs">
+                <div className="absolute -left-6 top-1 h-5 w-5 rounded-full border-2 border-white dark:border-[#000000] bg-[#E84606] dark:bg-[#FF6838] flex items-center justify-center shadow-xs">
                   <div className="h-1.5 w-1.5 rounded-full bg-white" />
                 </div>
 
-                <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-xs">
+                <div className="rounded-lg border border-[#E5E7EB] dark:border-[#1A1A1F] bg-white dark:bg-[#000000] p-4 shadow-xs">
                   <div className="flex items-center justify-between text-xs text-zinc-500 mb-2">
                     <div className="flex items-center gap-1.5 font-medium text-zinc-800 dark:text-zinc-200">
                       <User className="h-3.5 w-3.5 text-zinc-400" />

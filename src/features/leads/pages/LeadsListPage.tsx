@@ -1,10 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Upload, Search, X } from 'lucide-react'
-import { toast } from 'sonner'
+import { Plus, Download, Upload, Search, RotateCcw } from 'lucide-react'
+import { toast } from '@/components/base/toast/toast'
+import NumberFlow from '@number-flow/react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useAuth } from '@/features/auth/useAuth'
@@ -13,7 +13,6 @@ import type { Lead, LeadFilters } from '../types'
 import type { LeadFormData } from '../leadSchemas'
 import { LeadPresetTabs, type LeadViewType } from '../components/LeadPresetTabs'
 import { LeadTable } from '../components/LeadTable'
-import { LeadBulkBar } from '../components/LeadBulkBar'
 import { LeadFormDialog } from '../components/LeadFormDialog'
 import { CsvImportModal } from '../components/CsvImportModal'
 
@@ -30,15 +29,35 @@ export default function LeadsListPage() {
   const [editingLead, setEditingLead] = useState<Lead | null>(null)
   const [isImportOpen, setIsImportOpen] = useState(false)
 
+  // Quick bulk selection stage/assign dropdown state
+  const [bulkStageId, setBulkStageId] = useState<string>('')
+  const [bulkAgentId, setBulkAgentId] = useState<string>('')
+
   // URL Query Parameters
   const view = (searchParams.get('view') as LeadViewType) || 'all'
   const search = searchParams.get('search') || ''
   const stageId = searchParams.get('stage_id') ? Number(searchParams.get('stage_id')) : undefined
   const sourceId = searchParams.get('source_id') ? Number(searchParams.get('source_id')) : undefined
-  const tagId = searchParams.get('tag') ? Number(searchParams.get('tag')) : undefined
+  const assignedToId = searchParams.get('assigned_to_id')
+    ? Number(searchParams.get('assigned_to_id'))
+    : undefined
   const sort = searchParams.get('sort') || '-created_at'
   const page = searchParams.get('page') ? Number(searchParams.get('page')) : 1
   const perPage = searchParams.get('per_page') ? Number(searchParams.get('per_page')) : 15
+
+  // Listen for new lead action from header
+  useEffect(() => {
+    if (searchParams.get('action') === 'new') {
+      setIsFormOpen(true)
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.delete('action')
+      setSearchParams(nextParams, { replace: true })
+    }
+
+    const handleOpenNew = () => setIsFormOpen(true)
+    window.addEventListener('open-new-lead-dialog', handleOpenNew)
+    return () => window.removeEventListener('open-new-lead-dialog', handleOpenNew)
+  }, [searchParams, setSearchParams])
 
   // Construct filters based on current tab view and inputs
   const filters = useMemo<LeadFilters>(() => {
@@ -46,7 +65,7 @@ export default function LeadsListPage() {
       search: search || undefined,
       stage_id: stageId,
       source_id: sourceId,
-      tag: tagId,
+      assigned_to_id: assignedToId,
       sort,
       page,
       per_page: perPage,
@@ -62,7 +81,7 @@ export default function LeadsListPage() {
     }
 
     return f
-  }, [view, search, stageId, sourceId, tagId, sort, page, perPage, user?.id])
+  }, [view, search, stageId, sourceId, assignedToId, sort, page, perPage, user?.id])
 
   // Fetch Meta Options
   const { data: metaData } = useQuery({
@@ -123,7 +142,7 @@ export default function LeadsListPage() {
     setSearchParams(newParams)
   }
 
-  const hasActiveFilters = Boolean(search || stageId || sourceId || tagId)
+  const hasActiveFilters = Boolean(search || stageId || sourceId || assignedToId)
 
   // Mutations
   const createLeadMutation = useMutation({
@@ -131,15 +150,16 @@ export default function LeadsListPage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] })
       if (res.data.is_duplicate) {
-        toast.warning(`Lead "${res.data.name}" created (flagged as duplicate)`)
+        toast.info(`Lead "${res.data.name}" created (flagged as duplicate)`)
       } else {
         toast.success(`Lead "${res.data.name}" created successfully`)
       }
     },
     onError: (err: unknown) => {
-      const msg = typeof err === 'object' && err !== null && 'message' in err
-        ? (err as { message: string }).message
-        : 'Failed to create lead'
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message: string }).message
+          : 'Failed to create lead'
       toast.error(msg)
     },
   })
@@ -149,12 +169,13 @@ export default function LeadsListPage() {
       leadsApi.updateLead(id, data),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] })
-      toast.success(`Lead "${res.data.name}" updated successfully`)
+      toast.success(`Lead "${res.data.name}" updated`)
     },
     onError: (err: unknown) => {
-      const msg = typeof err === 'object' && err !== null && 'message' in err
-        ? (err as { message: string }).message
-        : 'Failed to update lead'
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message: string }).message
+          : 'Failed to update lead'
       toast.error(msg)
     },
   })
@@ -163,209 +184,322 @@ export default function LeadsListPage() {
     mutationFn: (id: number) => leadsApi.deleteLead(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] })
-      toast.success('Lead deleted successfully')
+      toast.success('Lead deleted')
+      setSelectedLeadIds([])
     },
     onError: (err: unknown) => {
-      const msg = typeof err === 'object' && err !== null && 'message' in err
-        ? (err as { message: string }).message
-        : 'Failed to delete lead.'
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message: string }).message
+          : 'Failed to delete lead'
       toast.error(msg)
     },
   })
 
   const bulkStageMutation = useMutation({
-    mutationFn: ({ leadIds, stageId }: { leadIds: number[]; stageId: number }) =>
-      leadsApi.bulkUpdateStage(leadIds, stageId),
+    mutationFn: ({ ids, sId }: { ids: number[]; sId: number }) =>
+      leadsApi.bulkUpdateStage(ids, sId),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] })
+      toast.success(res.message || `${res.updated_count} leads updated`)
       setSelectedLeadIds([])
-      toast.success(`Updated stage for ${res.updated_count} lead(s)`)
+      setBulkStageId('')
     },
     onError: (err: unknown) => {
-      const msg = typeof err === 'object' && err !== null && 'message' in err
-        ? (err as { message: string }).message
-        : 'Bulk stage update failed.'
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message: string }).message
+          : 'Bulk stage update failed'
       toast.error(msg)
     },
   })
 
   const bulkAssignMutation = useMutation({
-    mutationFn: ({ leadIds, agentId }: { leadIds: number[]; agentId: number | null }) =>
-      leadsApi.bulkAssignLeads(leadIds, agentId),
-    onSuccess: (res) => {
+    mutationFn: ({ ids, aId }: { ids: number[]; aId: number | null }) =>
+      leadsApi.bulkAssignLeads(ids, aId),
+    onSuccess: (res: { message: string; updated_count: number }) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] })
+      toast.success(res.message || `${res.updated_count} leads reassigned`)
       setSelectedLeadIds([])
-      toast.success(`Assigned ${res.updated_count} lead(s)`)
+      setBulkAgentId('')
     },
     onError: (err: unknown) => {
-      const msg = typeof err === 'object' && err !== null && 'message' in err
-        ? (err as { message: string }).message
-        : 'Bulk assignment failed.'
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message: string }).message
+          : 'Bulk assign failed'
       toast.error(msg)
     },
   })
 
-  const handleOpenCreate = () => {
-    setEditingLead(null)
-    setIsFormOpen(true)
+  const handleBulkStage = async (sId: number) => {
+    if (selectedLeadIds.length === 0) return
+    await bulkStageMutation.mutateAsync({ ids: selectedLeadIds, sId })
   }
 
-  const handleOpenEdit = (lead: Lead) => {
-    setEditingLead(lead)
-    setIsFormOpen(true)
+  const handleBulkAssign = async (aId: number | null) => {
+    if (selectedLeadIds.length === 0) return
+    await bulkAssignMutation.mutateAsync({ ids: selectedLeadIds, aId })
   }
 
-  const handleDeleteLead = async (lead: Lead) => {
-    if (window.confirm(`Are you sure you want to delete lead "${lead.name}"?`)) {
-      await deleteLeadMutation.mutateAsync(lead.id)
+  const handleExportCsv = () => {
+    const leads = leadsData?.data || []
+    if (leads.length === 0) {
+      toast.info('No leads available to export')
+      return
     }
+
+    const headers = ['ID', 'Name', 'Phone', 'Email', 'Company', 'Stage', 'Source', 'Value', 'Created At']
+    const rows = leads.map((l) => [
+      l.id,
+      `"${l.name.replace(/"/g, '""')}"`,
+      `"${l.phone}"`,
+      `"${l.email || ''}"`,
+      `"${(l.company || '').replace(/"/g, '""')}"`,
+      `"${l.stage?.name || ''}"`,
+      `"${l.source_model?.name || l.source_label || ''}"`,
+      l.value || 0,
+      `"${l.created_at}"`,
+    ])
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
+    const encodedUri = encodeURI(csvContent)
+    const link = document.createElement('a')
+    link.setAttribute('href', encodedUri)
+    link.setAttribute('download', `leads_export_${new Date().toISOString().slice(0, 10)}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    toast.success('Leads CSV exported successfully')
   }
 
-  const handleFormSubmit = async (data: LeadFormData) => {
-    if (editingLead) {
-      await updateLeadMutation.mutateAsync({ id: editingLead.id, data })
-    } else {
-      await createLeadMutation.mutateAsync(data)
-    }
-  }
-
-  const canManageAssign = isAdmin || isManager
-  const canDelete = isAdmin || isManager
+  const stages = metaData?.data.stages || []
+  const sources = metaData?.data.sources || []
+  const agents = metaData?.data.users || []
+  const totalCount = leadsData?.meta?.total || 0
 
   return (
-    <div className="space-y-6">
-      {/* Top Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Leads Management
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Capture, track, qualify, and convert your sales prospects.
+    <div className="flex flex-col gap-5 w-full pt-1 sm:pt-2">
+      {/* Top Bar Summary & Global Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#000000] p-4 md:p-5 border border-[#E5E7EB] dark:border-[#1A1A1F] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <h1 className="text-base md:text-lg font-semibold tracking-tight text-gray-900 dark:text-zinc-100">
+              Leads Management
+            </h1>
+            <span className="font-mono text-xs px-2 py-0.5 bg-gray-100 dark:bg-[#101114] border border-gray-200 dark:border-[#1A1A1F] text-gray-600 dark:text-zinc-400 rounded">
+              <NumberFlow value={totalCount} /> Records
+            </span>
+          </div>
+          <p className="text-xs text-gray-400 dark:text-zinc-500 mt-0.5">
+            Showing {totalCount} total leads assigned across team • Real-time pipeline sync
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          {canManageAssign && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2"
-              onClick={() => setIsImportOpen(true)}
-            >
-              <Upload className="h-4 w-4" />
-              Import CSV
-            </Button>
-          )}
-          <Button size="sm" className="gap-2" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4" />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCsv}
+            className="h-8 text-xs font-medium"
+          >
+            <Download className="h-3.5 w-3.5 mr-1 text-gray-500" />
+            Export CSV
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 text-xs font-medium"
+          >
+            <Upload className="h-3.5 w-3.5 mr-1 text-gray-500" />
+            Import CSV
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditingLead(null)
+              setIsFormOpen(true)
+            }}
+            className="h-8 bg-[#E84606] hover:bg-[#D03B00] text-white text-xs font-medium"
+          >
+            <Plus className="h-3.5 w-3.5 mr-1" />
             Add Lead
           </Button>
         </div>
       </div>
 
-      {/* Preset View Tabs */}
-      <LeadPresetTabs
-        currentView={view}
-        onViewChange={handleViewChange}
-        isAgentOnly={!canManageAssign}
-        counts={{
-          all: view === 'all' ? leadsData?.meta?.total : undefined,
-        }}
-      />
+      {/* Filter & Segment Container */}
+      <div className="flex flex-col bg-white dark:bg-[#000000] border border-[#E5E7EB] dark:border-[#1A1A1F] rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        {/* Quick Segment Tabs */}
+        <LeadPresetTabs
+          currentView={view}
+          onViewChange={handleViewChange}
+          isAgentOnly={!isAdmin && !isManager}
+          counts={{
+            all: totalCount,
+          }}
+        />
 
-      {/* Search and Filters Toolbar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white dark:bg-zinc-900 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
-          <Input
-            placeholder="Search by name, phone, email, or company..."
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-9 pr-8 h-9 text-xs"
-          />
-          {search && (
+        {/* Filter Controls Bar (Horizontal flex) */}
+        <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-1 items-center min-w-[260px] max-w-md border border-gray-200 dark:border-[#1A1A1F] rounded-lg bg-[#F9FAFB] dark:bg-black px-3 h-8 gap-2 focus-within:border-[#E84606] transition-colors">
+            <Search className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search by lead name, phone, company..."
+              className="bg-transparent text-xs text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 focus:outline-none w-full"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange('')}
+                className="text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Stage Filter */}
+            <Select
+              containerClassName="w-36"
+              className="h-8 text-xs"
+              value={stageId !== undefined ? String(stageId) : ''}
+              onChange={(e) => updateQueryParam({ stage_id: e.target.value || undefined, page: 1 })}
+            >
+              <option value="">All Stages</option>
+              {stages.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+
+            {/* Source Filter */}
+            <Select
+              containerClassName="w-36"
+              className="h-8 text-xs"
+              value={sourceId !== undefined ? String(sourceId) : ''}
+              onChange={(e) => updateQueryParam({ source_id: e.target.value || undefined, page: 1 })}
+            >
+              <option value="">All Sources</option>
+              {sources.map((src) => (
+                <option key={src.id} value={src.id}>
+                  {src.name}
+                </option>
+              ))}
+            </Select>
+
+            {/* Owner Filter (Admins & Managers) */}
+            {(isAdmin || isManager) && (
+              <Select
+                containerClassName="w-36"
+                className="h-8 text-xs"
+                value={assignedToId !== undefined ? String(assignedToId) : ''}
+                onChange={(e) => updateQueryParam({ assigned_to_id: e.target.value || undefined, page: 1 })}
+              >
+                <option value="">All Owners</option>
+                {agents.map((ag) => (
+                  <option key={ag.id} value={ag.id}>
+                    {ag.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+
+            {/* Reset Filter Button */}
+            {hasActiveFilters && (
+              <Button
+                variant="outline"
+                size="iconSm"
+                onClick={clearAllFilters}
+                className="h-8 w-8 text-gray-400 hover:text-gray-700"
+                title="Reset Filters"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Active Selection / Bulk Actions Toolbar */}
+        {selectedLeadIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between px-4 py-2 bg-[#FFF5F0] dark:bg-[#1C0B05] border-t border-[#FDD5C5] dark:border-[#38160B] text-[#E84606] dark:text-[#FF6838] select-none text-xs gap-2">
+            <div className="flex items-center gap-3">
+              <span className="font-mono font-semibold">
+                {selectedLeadIds.length} {selectedLeadIds.length === 1 ? 'lead' : 'leads'} selected
+              </span>
+              <span className="h-3 w-px bg-orange-200 dark:bg-orange-800" />
+              <div className="flex items-center gap-2">
+                <Select
+                  containerClassName="w-36"
+                  className="h-7 text-xs bg-white dark:bg-[#101114]"
+                  value={bulkStageId}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setBulkStageId(val)
+                    if (val) handleBulkStage(Number(val))
+                  }}
+                  disabled={bulkStageMutation.isPending}
+                >
+                  <option value="">Change Stage...</option>
+                  {stages.map((stg) => (
+                    <option key={stg.id} value={stg.id}>
+                      {stg.name}
+                    </option>
+                  ))}
+                </Select>
+
+                {(isAdmin || isManager) && (
+                  <Select
+                    containerClassName="w-36"
+                    className="h-7 text-xs bg-white dark:bg-[#101114]"
+                    value={bulkAgentId}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setBulkAgentId(val)
+                      if (val) handleBulkAssign(val === 'unassigned' ? null : Number(val))
+                    }}
+                    disabled={bulkAssignMutation.isPending}
+                  >
+                    <option value="">Assign Owner...</option>
+                    <option value="unassigned">— Unassigned —</option>
+                    {agents.map((ag) => (
+                      <option key={ag.id} value={ag.id}>
+                        {ag.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </div>
+            </div>
+
             <button
               type="button"
-              onClick={() => handleSearchChange('')}
-              className="absolute right-2.5 top-2.5 text-zinc-400 hover:text-zinc-600"
+              onClick={() => setSelectedLeadIds([])}
+              className="text-gray-500 hover:text-gray-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:underline cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              Deselect all
             </button>
-          )}
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-row items-center gap-2 flex-wrap">
-          {/* Stage Filter */}
-          <Select
-            containerClassName="w-36"
-            className="h-9 text-xs"
-            value={stageId || ''}
-            onChange={(e) => updateQueryParam({ stage_id: e.target.value || undefined, page: 1 })}
-          >
-            <option value="">All Stages</option>
-            {metaData?.data.stages.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.name}
-              </option>
-            ))}
-          </Select>
-
-          {/* Source Filter */}
-          <Select
-            containerClassName="w-36"
-            className="h-9 text-xs"
-            value={sourceId || ''}
-            onChange={(e) => updateQueryParam({ source_id: e.target.value || undefined, page: 1 })}
-          >
-            <option value="">All Sources</option>
-            {metaData?.data.sources.map((src) => (
-              <option key={src.id} value={src.id}>
-                {src.name}
-              </option>
-            ))}
-          </Select>
-
-          {/* Tag Filter */}
-          <Select
-            containerClassName="w-32"
-            className="h-9 text-xs"
-            value={tagId || ''}
-            onChange={(e) => updateQueryParam({ tag: e.target.value || undefined, page: 1 })}
-          >
-            <option value="">All Tags</option>
-            {metaData?.data.tags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.name}
-              </option>
-            ))}
-          </Select>
-
-          {/* Reset Filters */}
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearAllFilters}
-              className="h-9 text-xs text-zinc-500 hover:text-zinc-900 gap-1"
-            >
-              <X className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Main Table */}
-      {isError ? (
+      {/* Error notification banner */}
+      {isError && (
         <Alert variant="destructive">
           <AlertDescription>
-            Failed to load leads: {error instanceof Error ? error.message : 'Unknown server error'}
+            {error instanceof Error ? error.message : 'Failed to fetch leads list.'}
           </AlertDescription>
         </Alert>
-      ) : (
+      )}
+
+      {/* Dense Data Table Container */}
+      <div className="w-full bg-white dark:bg-[#000000] border border-[#E5E7EB] dark:border-[#1A1A1F] rounded-xl p-4 overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
         <LeadTable
           leads={leadsData?.data || []}
           pagination={leadsData?.meta}
@@ -376,39 +510,37 @@ export default function LeadsListPage() {
           currentSort={sort}
           onPageChange={handlePageChange}
           onPerPageChange={handlePerPageChange}
-          onEditLead={handleOpenEdit}
-          onDeleteLead={handleDeleteLead}
-          canDelete={canDelete}
+          onEditLead={(lead) => {
+            setEditingLead(lead)
+            setIsFormOpen(true)
+          }}
+          onDeleteLead={(lead) => deleteLeadMutation.mutate(lead.id)}
+          canDelete={isAdmin}
         />
-      )}
+      </div>
 
-      {/* Floating Bulk Action Bar */}
-      <LeadBulkBar
-        selectedCount={selectedLeadIds.length}
-        stages={metaData?.data.stages || []}
-        agents={metaData?.data.users || []}
-        canAssign={canManageAssign}
-        onBulkStage={async (id) => {
-          await bulkStageMutation.mutateAsync({ leadIds: selectedLeadIds, stageId: id })
-        }}
-        onBulkAssign={async (id) => {
-          await bulkAssignMutation.mutateAsync({ leadIds: selectedLeadIds, agentId: id })
-        }}
-        onClearSelection={() => setSelectedLeadIds([])}
-        isSubmitting={bulkStageMutation.isPending || bulkAssignMutation.isPending}
-      />
-
-      {/* Create / Edit Modal Dialog */}
+      {/* Lead Create / Edit Modal Dialog */}
       <LeadFormDialog
         open={isFormOpen}
-        onOpenChange={setIsFormOpen}
+        onOpenChange={(open) => {
+          setIsFormOpen(open)
+          if (!open) setEditingLead(null)
+        }}
+        onSubmit={async (data) => {
+          if (editingLead) {
+            await updateLeadMutation.mutateAsync({ id: editingLead.id, data })
+          } else {
+            await createLeadMutation.mutateAsync(data)
+          }
+          setIsFormOpen(false)
+          setEditingLead(null)
+        }}
         lead={editingLead}
         metaOptions={metaData?.data}
-        canAssign={canManageAssign}
-        onSubmit={handleFormSubmit}
+        canAssign={isAdmin || isManager}
       />
 
-      {/* CSV Bulk Ingestion Modal */}
+      {/* CSV Import Modal Dialog */}
       <CsvImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import type { VariantProps } from 'class-variance-authority'
-import { cn } from '@/lib/utils'
+import { cx } from '@/utils/cx'
 import { badgeVariants } from './badge-variants'
 
 export interface BadgeProps
@@ -8,5 +8,5 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {}
 
 export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  return <div className={cx(badgeVariants({ variant }), className)} {...props} />
 }

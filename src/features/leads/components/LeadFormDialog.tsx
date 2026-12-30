@@ -300,7 +300,7 @@ export function LeadFormDialog({
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                         isSelected
                           ? 'border-transparent text-white shadow-xs'
-                          : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700'
+                          : 'border-[#E5E7EB] dark:border-[#1A1A1F] bg-white dark:bg-[#101114] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#121316]'
                       }`}
                       style={{
                         backgroundColor: isSelected ? tag.color : undefined,

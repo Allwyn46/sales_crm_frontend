@@ -1,5 +1,5 @@
-import { Loader2 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Spinner as BoardSpinner, type SpinnerSize } from '@/components/base/spinner/spinner'
+import { cx } from '@/utils/cx'
 
 export interface SpinnerProps {
   size?: 'sm' | 'md' | 'lg'
@@ -7,18 +7,17 @@ export interface SpinnerProps {
   label?: string
 }
 
-const sizeClasses = {
-  sm: 'h-4 w-4',
-  md: 'h-6 w-6',
-  lg: 'h-10 w-10',
+const SIZE_MAP: Record<'sm' | 'md' | 'lg', SpinnerSize> = {
+  sm: 'sm',
+  md: 'md',
+  lg: 'xl',
 }
 
 export function Spinner({ size = 'md', className, label }: SpinnerProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 p-4" role="status">
-      <Loader2 className={cn('animate-spin text-blue-600 dark:text-blue-400', sizeClasses[size], className)} />
-      {label && <p className="text-sm text-zinc-500 dark:text-zinc-400">{label}</p>}
-      <span className="sr-only">Loading...</span>
+      <BoardSpinner size={SIZE_MAP[size]} className={cx('text-accent-500', className)} aria-label={label || 'Loading'} />
+      {label && <p className="text-body-2-regular text-text-secondary">{label}</p>}
     </div>
   )
 }
